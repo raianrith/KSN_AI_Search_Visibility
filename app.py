@@ -302,16 +302,46 @@ def get_openai_response(q):
     except Exception as e:
         return f"ERROR: {str(e)}"
 
-def get_gemini_response(q):
-    try:
-        if not gemini_model:
-            return "ERROR: Gemini API key not configured"
-        if delay_between_requests > 0:
-            time.sleep(delay_between_requests)
-        r = gemini_model.generate_content(q)
-        return r.candidates[0].content.parts[0].text.strip()
-    except Exception as e:
-        return f"ERROR: {str(e)}"
+def get_gemini_response(q, max_retries=3):
+    """Get Gemini response with retry logic for rate limits"""
+    if not gemini_model:
+        return "ERROR: Gemini API key not configured"
+    
+    for attempt in range(max_retries):
+        try:
+            if delay_between_requests > 0:
+                time.sleep(delay_between_requests)
+            r = gemini_model.generate_content(q)
+            return r.candidates[0].content.parts[0].text.strip()
+        except Exception as e:
+            error_str = str(e)
+            
+            # Check if it's a rate limit error (429)
+            if "429" in error_str or "quota" in error_str.lower() or "rate limit" in error_str.lower():
+                # Try to extract retry delay from error message
+                retry_delay = 60  # Default 60 seconds
+                
+                # Look for retry_delay in the error message
+                retry_match = re.search(r'retry_delay\s*\{\s*seconds:\s*(\d+)', error_str)
+                if retry_match:
+                    retry_delay = int(retry_match.group(1))
+                else:
+                    # Use exponential backoff: 60s, 120s, 180s
+                    retry_delay = 60 * (attempt + 1)
+                
+                if attempt < max_retries - 1:
+                    # Wait before retrying
+                    time.sleep(retry_delay)
+                    continue
+                else:
+                    # Last attempt failed, return error with retry info
+                    return f"ERROR: 429 Rate limit exceeded after {max_retries} attempts. Please wait {retry_delay} seconds and try again, or reduce parallel workers."
+            else:
+                # Non-rate-limit error, return immediately
+                return f"ERROR: {error_str}"
+    
+    # Should not reach here, but just in case
+    return "ERROR: Failed to get Gemini response after retries"
 
 def get_perplexity_response(q):
     try:
