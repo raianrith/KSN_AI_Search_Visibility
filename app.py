@@ -843,7 +843,7 @@ with tab1:
                 help="Leave empty to use default master sheet, or paste your own Google Sheet URL",
                 key="sheet_url_input"
             )
-            st.caption("**Kaysun Master Sheet:** (Create a new sheet and share with service account)")
+            st.caption("**Kaysun Master Sheet:** `https://docs.google.com/spreadsheets/d/1ioVoIt7Z-RW3ZZqWHmOsfolA9POpx8Iim-b00n0O__o/edit?usp=sharing`")
             
             if st.button("📊 Upload to Google Sheets", key="upload_to_sheets"):
                 with st.spinner("Uploading to Google Sheets..."):
@@ -2189,7 +2189,7 @@ with tab5:
         help="Paste the URL of the Google Sheet where your historical data is stored",
         key="dashboard_sheet_url"
     )
-    st.caption("**CPS Master Sheet:** `https://docs.google.com/spreadsheets/d/1jIIYw8PEBaZ4w2p77rUuQOr446LlvvoK50NPSkMNMNk/edit?gid=0#gid=0`")
+    st.caption("**Kaysun Master Sheet:** `https://docs.google.com/spreadsheets/d/1ioVoIt7Z-RW3ZZqWHmOsfolA9POpx8Iim-b00n0O__o/edit?usp=sharing`")
     
     col1, col2 = st.columns([1, 4])
     
